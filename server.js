@@ -3,10 +3,14 @@ import dotenv from "dotenv";
 import cors from "cors";
 
 import connectDB from "./config/db.js";
+
 import authRoutes from "./routes/authRoutes.js";
+import patientRoutes from "./routes/patientRoutes.js";
+import treatmentRoutes from "./routes/treatmentRoutes.js";
+import appointmentRoutes from "./routes/appointmentRoutes.js";
 
 /**
- * Load environment variables from the .env file.
+ * Load environment variables.
  */
 dotenv.config();
 
@@ -22,21 +26,16 @@ const app = express();
 
 /**
  * Enable CORS.
- *
- * This will allow the React frontend to communicate
- * with the backend later.
  */
 app.use(cors());
 
 /**
- * Parse incoming JSON request bodies.
+ * Parse JSON request bodies.
  */
 app.use(express.json());
 
 /**
- * Basic test route.
- *
- * Used to verify that the API is running.
+ * Test API route.
  */
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -46,20 +45,31 @@ app.get("/", (req, res) => {
 
 /**
  * Authentication routes.
- *
- * Routes start with:
- * /api/auth
  */
 app.use("/api/auth", authRoutes);
 
 /**
- * Get server port from environment variables.
- * Uses port 5000 if PORT is not configured.
+ * Patient routes.
+ */
+app.use("/api/patients", patientRoutes);
+
+/**
+ * Treatment routes.
+ */
+app.use("/api/treatments", treatmentRoutes);
+
+/**
+ * Appointment routes.
+ */
+app.use("/api/appointments", appointmentRoutes);
+
+/**
+ * Define server port.
  */
 const PORT = process.env.PORT || 5000;
 
 /**
- * Start the Express server.
+ * Start server.
  */
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
