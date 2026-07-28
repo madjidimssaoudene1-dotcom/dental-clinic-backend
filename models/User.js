@@ -3,9 +3,7 @@ import bcrypt from "bcryptjs";
 
 /**
  * User Schema
- *
- * Stores information about users who can access
- * the dental clinic management system.
+ * Stores information about users of the dental clinic system.
  */
 const userSchema = new mongoose.Schema(
   {
@@ -37,38 +35,31 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 /**
- * Hash the user's password before saving it.
- *
- * This middleware runs automatically before
- * a user document is saved to MongoDB.
+ * Hash the user's password before saving.
+ * Runs automatically whenever the password is created or changed.
  */
-userSchema.pre("save", async function (next) {
-  // Do not hash the password again if it was not modified.
+userSchema.pre("save", async function () {
+  // Stop if the password was not changed.
   if (!this.isModified("password")) {
-    return next();
+    return;
   }
 
-  // Generate salt for password hashing.
+  // Generate a salt.
   const salt = await bcrypt.genSalt(10);
 
-  // Replace the plain password with a hashed password.
+  // Hash the password before saving it.
   this.password = await bcrypt.hash(this.password, salt);
-
-  next();
 });
 
 /**
- * Compare a plain password with the hashed password.
- *
- * @param {string} enteredPassword - Password sent during login.
- * @returns {boolean} True if the password is correct.
+ * Compare the entered password with the stored hashed password.
  */
 userSchema.methods.matchPassword = async function (enteredPassword) {
-  return bcrypt.compare(enteredPassword, this.password);
+  return await bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.model("User", userSchema);
