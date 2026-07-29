@@ -52,6 +52,54 @@ export const getTreatmentById = async (req, res) => {
 };
 
 /**
+ * Get treatment history for one patient.
+ *
+ * Returns every treatment associated
+ * with the selected patient's ID.
+ */
+export const getTreatmentsByPatient = async (req, res) => {
+  try {
+    // Get the patient ID from URL parameters.
+    const patientId = req.params.patientId;
+
+    // Verify that the patient exists.
+    const patient = await Patient.findById(patientId);
+
+    if (!patient) {
+      return res.status(404).json({
+        message: "Patient not found",
+      });
+    }
+
+    // Find treatments belonging to the patient.
+    const treatments = await Treatment.find({
+      patient: patientId,
+    })
+      .populate("dentist", "name email role")
+      .sort({
+        date: -1,
+      });
+
+    res.status(200).json({
+      patient: {
+        id: patient._id,
+        firstName: patient.firstName,
+        lastName: patient.lastName,
+      },
+
+      count: treatments.length,
+
+      treatments,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
+
+/**
  * Create a treatment.
  * Links the treatment to a patient and the logged-in user.
  */

@@ -9,32 +9,60 @@ import {
 } from "../controllers/appointmentController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
+import { authorizeRoles } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
 /**
  * Get all appointments.
  */
-router.get("/", protect, getAppointments);
+router.get(
+  "/",
+  protect,
+  authorizeRoles("admin", "dentist", "assistant"),
+  getAppointments,
+);
 
 /**
  * Get one appointment.
  */
-router.get("/:id", protect, getAppointmentById);
+router.get(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "dentist", "assistant"),
+  getAppointmentById,
+);
 
 /**
- * Create an appointment.
+ * Create appointment.
  */
-router.post("/", protect, createAppointment);
+router.post(
+  "/",
+  protect,
+  authorizeRoles("admin", "dentist", "assistant"),
+  createAppointment,
+);
 
 /**
- * Update an appointment.
+ * Update appointment.
  */
-router.put("/:id", protect, updateAppointment);
+router.put(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "dentist", "assistant"),
+  updateAppointment,
+);
 
 /**
- * Delete an appointment.
+ * Delete appointment.
+ *
+ * Only admin and dentist can delete appointments.
  */
-router.delete("/:id", protect, deleteAppointment);
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "dentist"),
+  deleteAppointment,
+);
 
 export default router;

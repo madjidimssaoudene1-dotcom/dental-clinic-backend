@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
 import treatmentRoutes from "./routes/treatmentRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 /**
  * Load environment variables.
@@ -62,6 +63,18 @@ app.use("/api/treatments", treatmentRoutes);
  * Appointment routes.
  */
 app.use("/api/appointments", appointmentRoutes);
+
+/**
+ * Handle routes that don't exist.s
+ */
+app.use(notFound);
+
+/**
+ * Global application error handler.
+ *
+ * Must be registered after all other routes.
+ */
+app.use(errorHandler);
 
 /**
  * Define server port.

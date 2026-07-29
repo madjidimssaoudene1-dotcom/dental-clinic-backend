@@ -5,12 +5,47 @@ import Patient from "../models/Patient.js";
  * Get all appointments.
  * Includes patient and dentist information.
  */
+/**
+ * Get appointments.
+ *
+ * Supports filtering by appointment status
+ * and appointment date.
+ */
+
 export const getAppointments = async (req, res) => {
   try {
-    const appointments = await Appointment.find()
+    // Extract optional query parameters.
+    const { status, date } = req.query;
+
+    // Start with an empty MongoDB filter.
+    const filter = {};
+
+    // Add status to filter if provided.
+    if (status) {
+      filter.status = status;
+    }
+
+    // Filter appointments for one specific day.
+    if (date) {
+      // Beginning of selected date.
+      const startDate = new Date(`${date}T00:00:00`);
+
+      // Beginning of next day.
+      const endDate = new Date(`${date}T23:59:59.999`);
+
+      filter.date = {
+        $gte: startDate,
+        $lte: endDate,
+      };
+    }
+
+    // Retrieve matching appointments.
+    const appointments = await Appointment.find(filter)
       .populate("patient", "firstName lastName phone")
       .populate("dentist", "name email")
-      .sort({ date: 1 });
+      .sort({
+        date: 1,
+      });
 
     res.status(200).json({
       count: appointments.length,
@@ -23,7 +58,6 @@ export const getAppointments = async (req, res) => {
     });
   }
 };
-
 /**
  * Get one appointment by ID.
  */
@@ -55,16 +89,28 @@ export const getAppointmentById = async (req, res) => {
  * Associates the appointment with a patient
  * and the authenticated user.
  */
+
 export const createAppointment = async (req, res) => {
   try {
     const { patient, date, reason, status, notes } = req.body;
 
+    // Check required fields.
     if (!patient || !date || !reason) {
       return res.status(400).json({
         message: "Patient, date and reason are required",
       });
     }
 
+    // Check that date is valid.
+    const appointmentDate = new Date(date);
+
+    if (Number.isNaN(appointmentDate.getTime())) {
+      return res.status(400).json({
+        message: "Invalid appointment date",
+      });
+    }
+
+    // Verify patient exists.
     const patientExists = await Patient.findById(patient);
 
     if (!patientExists) {
@@ -73,10 +119,11 @@ export const createAppointment = async (req, res) => {
       });
     }
 
+    // Create appointment.
     const appointment = await Appointment.create({
       patient,
       dentist: req.user._id,
-      date,
+      date: appointmentDate,
       reason,
       status,
       notes,

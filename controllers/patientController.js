@@ -1,12 +1,56 @@
+import mongoose from "mongoose";
 import Patient from "../models/Patient.js";
 
 /**
  * Get all patients.
- * Returns every patient stored in the database.
+ *
+ * Supports optional search by first name,
+ * last name, phone number or email.
  */
 export const getPatients = async (req, res) => {
   try {
-    const patients = await Patient.find().sort({ createdAt: -1 });
+    // Get search query from URL.
+    const { search } = req.query;
+
+    // Create an empty filter by default.
+    let filter = {};
+
+    // If search exists, search across multiple fields.
+    if (search) {
+      filter = {
+        $or: [
+          {
+            firstName: {
+              $regex: search,
+              $options: "i",
+            },
+          },
+          {
+            lastName: {
+              $regex: search,
+              $options: "i",
+            },
+          },
+          {
+            phone: {
+              $regex: search,
+              $options: "i",
+            },
+          },
+          {
+            email: {
+              $regex: search,
+              $options: "i",
+            },
+          },
+        ],
+      };
+    }
+
+    // Find patients matching the filter.
+    const patients = await Patient.find(filter).sort({
+      createdAt: -1,
+    });
 
     res.status(200).json({
       count: patients.length,
@@ -26,6 +70,13 @@ export const getPatients = async (req, res) => {
  */
 export const getPatientById = async (req, res) => {
   try {
+    // Verify that the provided ID is a valid MongoDB ObjectId.
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid patient ID",
+      });
+    }
+
     const patient = await Patient.findById(req.params.id);
 
     if (!patient) {
