@@ -9,6 +9,10 @@ import patientRoutes from "./routes/patientRoutes.js";
 import treatmentRoutes from "./routes/treatmentRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+import dentalChartRoutes from "./routes/dentalChartRoutes.js";
+import prescriptionRoutes from "./routes/prescriptionRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
 
 /**
  * Load environment variables.
@@ -63,6 +67,15 @@ app.use("/api/treatments", treatmentRoutes);
  * Appointment routes.
  */
 app.use("/api/appointments", appointmentRoutes);
+
+//** Dental Chart routes */
+app.use("/api/dental-chart", dentalChartRoutes);
+
+app.use("/api/prescriptions", prescriptionRoutes);
+
+app.use("/api/dashboard", dashboardRoutes);
+
+app.use("/api/uploads", uploadRoutes);
 
 /**
  * Handle routes that don't exist.s
