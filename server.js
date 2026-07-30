@@ -40,6 +40,11 @@ app.use(cors());
 app.use(express.json());
 
 /**
+ * Make files inside the uploads folder publicly accessible.
+ */
+app.use("/uploads", express.static("uploads"));
+
+/**
  * Test API route.
  */
 app.get("/", (req, res) => {
@@ -76,6 +81,20 @@ app.use("/api/prescriptions", prescriptionRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/uploads", uploadRoutes);
+
+/**
+ * Health check route.
+ *
+ * Used to verify that the backend server
+ * is running correctly.
+ */
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    message: "Dental Clinic API is healthy",
+    timestamp: new Date().toISOString(),
+  });
+});
 
 /**
  * Handle routes that don't exist.s

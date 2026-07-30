@@ -1,6 +1,12 @@
 import mongoose from "mongoose";
 import Patient from "../models/Patient.js";
 
+import Treatment from "../models/Treatment.js";
+import Appointment from "../models/Appointment.js";
+import Prescription from "../models/Prescription.js";
+import DentalChart from "../models/DentalChart.js";
+import MedicalDocument from "../models/MedicalDocument.js";
+
 /**
  * Get all patients.
  *
@@ -199,6 +205,104 @@ export const deletePatient = async (req, res) => {
 
     res.status(200).json({
       message: "Patient deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * Get the complete record of one patient.
+ *
+ * Returns:
+ * - Patient information
+ * - Treatments
+ * - Appointments
+ * - Prescriptions
+ * - Dental chart
+ * - Medical documents
+ */
+export const getCompletePatientRecord = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    /**
+     * Find the patient.
+     */
+    const patient = await Patient.findById(id);
+
+    if (!patient) {
+      return res.status(404).json({
+        message: "Patient not found",
+      });
+    }
+
+    /**
+     * Get all treatments for this patient.
+     */
+    const treatments = await Treatment.find({
+      patient: id,
+    })
+      .populate("dentist", "name email role")
+      .sort({
+        date: -1,
+      });
+
+    /**
+     * Get all appointments for this patient.
+     */
+    const appointments = await Appointment.find({
+      patient: id,
+    })
+      .populate("dentist", "name email role")
+      .sort({
+        date: -1,
+      });
+
+    /**
+     * Get all prescriptions for this patient.
+     */
+    const prescriptions = await Prescription.find({
+      patient: id,
+    })
+      .populate("dentist", "name email role")
+      .sort({
+        createdAt: -1,
+      });
+
+    /**
+     * Get the patient's dental chart.
+     */
+    const dentalChart = await DentalChart.find({
+      patient: id,
+    }).sort({
+      toothNumber: 1,
+    });
+
+    /**
+     * Get all medical documents for this patient.
+     */
+    const documents = await MedicalDocument.find({
+      patient: id,
+    })
+      .populate("uploadedBy", "name email role")
+      .sort({
+        createdAt: -1,
+      });
+
+    /**
+     * Return the complete patient record.
+     */
+    res.status(200).json({
+      patient,
+      treatments,
+      appointments,
+      prescriptions,
+      dentalChart,
+      documents,
     });
   } catch (error) {
     res.status(500).json({

@@ -3,6 +3,7 @@ import express from "express";
 import {
   getPatients,
   getPatientById,
+  getCompletePatientRecord,
   createPatient,
   updatePatient,
   deletePatient,
@@ -22,6 +23,16 @@ router.get(
   protect,
   authorizeRoles("admin", "dentist", "assistant"),
   getPatients,
+);
+
+/**
+ * Get complete patient record.
+ */
+router.get(
+  "/:id/full-record",
+  protect,
+  authorizeRoles("admin", "dentist", "assistant"),
+  getCompletePatientRecord,
 );
 
 /**

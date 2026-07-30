@@ -4,21 +4,49 @@ import Appointment from "../models/Appointment.js";
 
 /**
  * Get dashboard statistics.
+ *
+ * Returns:
+ * - Total patients
+ * - Total treatments
+ * - Total appointments
+ * - Scheduled appointments
+ * - Completed treatments
+ * - Total revenue
  */
 export const getDashboardStats = async (req, res) => {
   try {
-    // Count total patients.
+    /**
+     * Count patients.
+     */
     const totalPatients = await Patient.countDocuments();
 
-    // Count total treatments.
+    /**
+     * Count treatments.
+     */
     const totalTreatments = await Treatment.countDocuments();
 
-    // Count scheduled appointments.
+    /**
+     * Count appointments.
+     */
+    const totalAppointments = await Appointment.countDocuments();
+
+    /**
+     * Count scheduled appointments.
+     */
     const scheduledAppointments = await Appointment.countDocuments({
       status: "scheduled",
     });
 
-    // Calculate revenue from completed treatments.
+    /**
+     * Count completed treatments.
+     */
+    const completedTreatments = await Treatment.countDocuments({
+      status: "completed",
+    });
+
+    /**
+     * Calculate revenue from completed treatments.
+     */
     const revenueData = await Treatment.aggregate([
       {
         $match: {
@@ -41,7 +69,9 @@ export const getDashboardStats = async (req, res) => {
     res.status(200).json({
       totalPatients,
       totalTreatments,
+      totalAppointments,
       scheduledAppointments,
+      completedTreatments,
       totalRevenue,
     });
   } catch (error) {
