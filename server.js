@@ -13,6 +13,7 @@ import dentalChartRoutes from "./routes/dentalChartRoutes.js";
 import prescriptionRoutes from "./routes/prescriptionRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 /**
  * Load environment variables.
@@ -59,6 +60,11 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 
 /**
+ * Admin user-management routes.
+ */
+app.use("/api/users", userRoutes);
+
+/**
  * Patient routes.
  */
 app.use("/api/patients", patientRoutes);
@@ -97,7 +103,7 @@ app.get("/api/health", (req, res) => {
 });
 
 /**
- * Handle routes that don't exist.s
+ * Handle routes that don't exist.
  */
 app.use(notFound);
 
