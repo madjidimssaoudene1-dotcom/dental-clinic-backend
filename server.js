@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
 import treatmentRoutes from "./routes/treatmentRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import dentalChartRoutes from "./routes/dentalChartRoutes.js";
@@ -73,6 +74,11 @@ app.use("/api/patients", patientRoutes);
  * Treatment routes.
  */
 app.use("/api/treatments", treatmentRoutes);
+
+/**
+ * Payment routes.
+ */
+app.use("/api/payments", paymentRoutes);
 
 /**
  * Appointment routes.
