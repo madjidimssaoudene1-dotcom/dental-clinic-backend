@@ -1,5 +1,6 @@
 import Treatment from "../models/Treatment.js";
 import Patient from "../models/Patient.js";
+import Payment from "../models/Payment.js";
 
 /**
  * Get all treatments.
@@ -59,7 +60,6 @@ export const getTreatmentById = async (req, res) => {
  */
 export const getTreatmentsByPatient = async (req, res) => {
   try {
-    // Get the patient ID from URL parameters.
     const patientId = req.params.patientId;
 
     // Verify that the patient exists.
@@ -86,9 +86,7 @@ export const getTreatmentsByPatient = async (req, res) => {
         firstName: patient.firstName,
         lastName: patient.lastName,
       },
-
       count: treatments.length,
-
       treatments,
     });
   } catch (error) {
@@ -181,7 +179,7 @@ export const updateTreatment = async (req, res) => {
 
 /**
  * Delete a treatment.
- * Removes a treatment from MongoDB.
+ * Prevents deletion if the treatment has payment records.
  */
 export const deleteTreatment = async (req, res) => {
   try {
@@ -193,6 +191,20 @@ export const deleteTreatment = async (req, res) => {
       });
     }
 
+    // Check whether this treatment has any payments.
+    const existingPayment = await Payment.findOne({
+      treatment: treatment._id,
+    });
+
+    // Protect the financial history.
+    if (existingPayment) {
+      return res.status(400).json({
+        message:
+          "This treatment cannot be deleted because it has payment records. Please preserve its financial history.",
+      });
+    }
+
+    // Delete the treatment only when no payments exist.
     await treatment.deleteOne();
 
     res.status(200).json({
