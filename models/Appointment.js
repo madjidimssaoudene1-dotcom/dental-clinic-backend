@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 
 /**
  * Appointment Schema
- * Stores scheduled appointments between patients and dentists.
+ * Stores appointment requests and scheduled appointments
+ * between patients and dentists.
  */
 const appointmentSchema = new mongoose.Schema(
   {
@@ -15,7 +16,7 @@ const appointmentSchema = new mongoose.Schema(
     dentist: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      default: null,
     },
 
     date: {
@@ -31,7 +32,7 @@ const appointmentSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["scheduled", "completed", "cancelled"],
+      enum: ["pending", "scheduled", "completed", "cancelled"],
       default: "scheduled",
     },
 

@@ -1,26 +1,24 @@
+import mongoose from "mongoose";
 import User from "../models/User.js";
+import Patient from "../models/Patient.js";
 import generateToken from "../utils/generateToken.js";
 
 /**
- * Register a new user.
- *
- * Checks whether the email already exists,
- * creates the user and returns a JWT token.
+ * Register a new staff user.
  */
 export const registerUser = async (req, res) => {
   try {
-    // Get user information from the request body.
     const { name, email, password, role } = req.body;
 
-    // Verify that required fields are provided.
     if (!name || !email || !password) {
       return res.status(400).json({
         message: "Name, email and password are required",
       });
     }
 
-    // Check whether another user already uses this email.
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({
+      email: email.toLowerCase().trim(),
+    });
 
     if (existingUser) {
       return res.status(400).json({
@@ -28,8 +26,6 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // Create a new user.
-    // Password hashing is handled automatically by the User model.
     const user = await User.create({
       name,
       email,
@@ -37,21 +33,17 @@ export const registerUser = async (req, res) => {
       role,
     });
 
-    // Return user information and JWT token.
     res.status(201).json({
       message: "User registered successfully",
-
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
       },
-
       token: generateToken(user._id),
     });
   } catch (error) {
-    // Return server error if registration fails.
     res.status(500).json({
       message: "Server error",
       error: error.message,
@@ -60,48 +52,149 @@ export const registerUser = async (req, res) => {
 };
 
 /**
+ * Register a patient and create a linked login account.
+ * Both records are created in one database transaction.
+ */
+export const registerPatient = async (req, res) => {
+  const session = await mongoose.startSession();
+
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      phone,
+      birthDate,
+      gender,
+      address,
+    } = req.body;
+
+    if (!firstName || !lastName || !email || !password) {
+      return res.status(400).json({
+        message: "First name, last name, email and password are required",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must contain at least 6 characters",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        message: "An account with this email already exists",
+      });
+    }
+
+    let patient;
+    let user;
+
+    await session.withTransaction(async () => {
+      // Create the patient's medical record.
+      const patients = await Patient.create(
+        [
+          {
+            firstName,
+            lastName,
+            email: normalizedEmail,
+            phone,
+            birthDate: birthDate || undefined,
+            gender,
+            address,
+          },
+        ],
+        { session },
+      );
+
+      patient = patients[0];
+
+      // Create the login account and link it to the patient.
+      const users = await User.create(
+        [
+          {
+            name: `${firstName} ${lastName}`,
+            email: normalizedEmail,
+            password,
+            role: "patient",
+            patient: patient._id,
+          },
+        ],
+        { session },
+      );
+
+      user = users[0];
+    });
+
+    res.status(201).json({
+      message: "Patient account registered successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        patient: patient._id,
+      },
+      token: generateToken(user._id),
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({
+        message: "An account with this email already exists",
+      });
+    }
+
+    res.status(500).json({
+      message: "Patient registration failed",
+      error: error.message,
+    });
+  } finally {
+    await session.endSession();
+  }
+};
+
+/**
  * Login a user.
- *
- * Verifies email and password.
- * Returns a JWT token if credentials are correct.
  */
 export const loginUser = async (req, res) => {
   try {
-    // Get email and password from request body.
     const { email, password } = req.body;
 
-    // Verify that both fields are provided.
     if (!email || !password) {
       return res.status(400).json({
         message: "Email and password are required",
       });
     }
 
-    // Find the user by email.
-    const user = await User.findOne({ email });
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    });
 
-    // Check if the user exists and the password is correct.
     if (user && (await user.matchPassword(password))) {
       return res.status(200).json({
         message: "Login successful",
-
         user: {
           id: user._id,
           name: user.name,
           email: user.email,
           role: user.role,
+          patient: user.patient || null,
         },
-
         token: generateToken(user._id),
       });
     }
 
-    // Return error for incorrect credentials.
     res.status(401).json({
       message: "Invalid email or password",
     });
   } catch (error) {
-    // Return server error if login fails.
     res.status(500).json({
       message: "Server error",
       error: error.message,
@@ -110,29 +203,22 @@ export const loginUser = async (req, res) => {
 };
 
 /**
- * Get authenticated user's profile.
- *
- * The auth middleware adds the logged-in user
- * to req.user before this function runs.
+ * Get the authenticated user's profile.
  */
 export const getProfile = async (req, res) => {
   try {
-    // Find the authenticated user without returning the password.
-    const user = await User.findById(req.user._id).select("-password");
+    const user = await User.findById(req.user._id)
+      .select("-password")
+      .populate("patient");
 
-    // Return error if user does not exist.
     if (!user) {
       return res.status(404).json({
         message: "User not found",
       });
     }
 
-    // Return the authenticated user's information.
-    res.status(200).json({
-      user,
-    });
+    res.status(200).json({ user });
   } catch (error) {
-    // Return server error.
     res.status(500).json({
       message: "Server error",
       error: error.message,

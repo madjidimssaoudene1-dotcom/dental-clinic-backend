@@ -2,6 +2,7 @@ import express from "express";
 
 import {
   registerUser,
+  registerPatient,
   loginUser,
   getProfile,
 } from "../controllers/authController.js";
@@ -12,25 +13,26 @@ import { protect } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 /**
- * Register a new user.
- *
+ * Register a staff user.
  * POST /api/auth/register
  */
 router.post("/register", registerUser);
 
 /**
+ * Register a patient account.
+ * POST /api/auth/register/patient
+ */
+router.post("/register/patient", registerPatient);
+
+/**
  * Login user.
- *
  * POST /api/auth/login
  */
 router.post("/login", loginUser);
 
 /**
  * Get authenticated user profile.
- *
  * GET /api/auth/profile
- *
- * This route is protected with JWT authentication.
  */
 router.get("/profile", protect, getProfile);
 

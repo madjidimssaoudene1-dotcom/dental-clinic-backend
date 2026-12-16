@@ -29,13 +29,21 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["admin", "dentist", "assistant"],
+      enum: ["admin", "dentist", "assistant", "patient"],
       default: "assistant",
+    },
+
+    // Links a patient login account to its patient record.
+    // Staff accounts do not need this field.
+    patient: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Patient",
+      default: null,
     },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 /**
@@ -43,15 +51,11 @@ const userSchema = new mongoose.Schema(
  * Runs automatically whenever the password is created or changed.
  */
 userSchema.pre("save", async function () {
-  // Stop if the password was not changed.
   if (!this.isModified("password")) {
     return;
   }
 
-  // Generate a salt.
   const salt = await bcrypt.genSalt(10);
-
-  // Hash the password before saving it.
   this.password = await bcrypt.hash(this.password, salt);
 });
 
