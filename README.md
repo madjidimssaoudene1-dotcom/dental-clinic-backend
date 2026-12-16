@@ -1,85 +1,122 @@
-# 🦷 Dental Clinic Management System - Backend
+# 🦷 Dental Clinic Management System — Backend
 
 ## 📖 Overview
 
-The **Dental Clinic Management System** is a secure RESTful API built with the **MERN** stack. It helps dental clinics manage patients, treatments, appointments, prescriptions, dental charts, and medical documents such as X-rays. The system also includes authentication, role-based authorization, dashboard statistics, and file upload functionality.
+The **Dental Clinic Management System** is a RESTful API built using the MERN stack. It helps dental clinics manage their daily activities, including patient records, treatments, appointments, prescriptions, dental charts, medical documents, and payments.
+
+The backend provides authentication, role-based authorization, patient self-registration, online appointment booking, dashboard statistics, and file upload functionality.
+
+It serves the React frontend and connects to MongoDB for data storage.
 
 ---
 
 ## 🚀 Features
 
-### 🔐 Authentication
-- User registration
-- User login
-- JWT authentication
-- Password hashing with bcrypt
-- Protected routes
+### 🔐 Authentication and Patient Registration
+
+- User registration and login.
+- Patient self-registration.
+- JWT authentication.
+- Password hashing using bcryptjs.
+- Protected routes.
+- Role-based authorization.
+- Retrieve authenticated user profile.
+- Secure patient account linked to a patient record.
 
 ### 👥 User Management (Admin)
-- Create users
-- View all users
-- View user details
-- Update user information
-- Change user roles
-- Reset user passwords
-- Delete users
+
+- Create users.
+- View all users.
+- View user details.
+- Update user information.
+- Change user roles.
+- Reset user passwords.
+- Delete users.
 
 ### 🧑‍⚕️ Patient Management
-- Create patients
-- View all patients
-- View patient details
-- Update patient information
-- Delete patients
-- Search patients
-- View complete patient records
+
+- Create patients.
+- View all patients.
+- View patient details.
+- Update patient information.
+- Delete patients.
+- Search patients.
+- View complete patient records.
+- Link patient records to patient accounts.
 
 ### 🦷 Treatment Management
-- Create treatments
-- Update treatments
-- Delete treatments
-- View treatment history
-- Track treatment status and cost
+
+- Create treatments.
+- Update treatments.
+- Delete treatments.
+- View treatment history.
+- Track treatment status and cost.
+- Access treatments through patient records.
 
 ### 📅 Appointment Management
-- Schedule appointments
-- Update appointments
-- Delete appointments
-- Filter by date
-- Filter by status
-- View today's appointments
+
+- Schedule appointments.
+- Update appointments.
+- Delete appointments.
+- Filter appointments by date and status.
+- View today's appointments.
+- Patient online appointment booking.
+- Automatically associate bookings with the authenticated patient.
+- New patient bookings receive a pending status.
+- Staff can review and approve pending appointments.
+- Patients can view their own appointment history.
 
 ### 🦷 Dental Chart
-- 32-tooth dental chart
-- Update tooth condition
-- Add treatment notes
-- View complete dental chart
+
+- 32-tooth dental chart.
+- Update tooth conditions.
+- Add treatment notes.
+- View complete dental charts.
+- Access dental charts through patient records.
 
 ### 💊 Prescription Management
-- Create prescriptions
-- View patient prescriptions
-- Store medications and dosage information
 
-### 📁 Medical Documents
-- Upload X-rays and PDF documents
-- View patient documents
-- Delete uploaded files
-- Store document information in MongoDB
+- Create prescriptions.
+- View patient prescriptions.
+- Store medication and dosage information.
+
+### 📁 Medical Document Management
+
+- Upload X-rays and PDF documents.
+- View patient documents.
+- Delete uploaded files.
+- Store document information in MongoDB.
+- Support for JPG, PNG, and PDF files.
+- File size limit of 5 MB.
+
+### 💰 Payment Management
+
+- Record patient payments.
+- Support partial and installment payments.
+- Track payment history.
+- Calculate total amounts paid.
+- Associate payments with patients and treatments.
 
 ### 📊 Dashboard
-- Total patients
-- Total treatments
-- Total appointments
-- Scheduled appointments
-- Completed treatments
-- Revenue statistics
-- Monthly revenue report
+
+- Total patients.
+- Total treatments.
+- Total appointments.
+- Scheduled appointments.
+- Completed treatments.
+- Revenue statistics.
+- Revenue reports.
 
 ### 🛡 Security
-- JWT Authentication
-- Role-Based Authorization (Admin, Dentist, Assistant)
-- Password Encryption
-- Global Error Handling
-- Input Validation
+
+- JWT authentication.
+- Role-based authorization.
+- Supported roles: Admin, Dentist, Assistant, and Patient.
+- Password hashing.
+- Protected API routes.
+- Input validation.
+- Centralized error handling.
+- Patient-specific access to personal appointments.
 
 ---
 
@@ -150,6 +187,8 @@ npm install
 
 ### 4. Create a `.env` file
 
+Configure your environment variables:
+
 ```env
 PORT=5000
 
@@ -162,27 +201,40 @@ JWT_EXPIRES_IN=7d
 NODE_ENV=development
 ```
 
-### 5. Start the server
+For MongoDB Atlas, replace the local MongoDB URI with your Atlas connection URI.
+
+**Important:** Never commit your real `.env` file, database password, or JWT secret to GitHub.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
+```
+
+The backend will normally run at:
+
+```text
+http://localhost:5000
 ```
 
 ---
 
 ## 📡 API Endpoints
 
+All API routes use the `/api` prefix.
+
 ### Authentication
 
-```
+```http
 POST   /api/auth/register
+POST   /api/auth/register/patient
 POST   /api/auth/login
 GET    /api/auth/profile
 ```
 
 ### Users
 
-```
+```http
 GET    /api/users
 POST   /api/users
 GET    /api/users/:id
@@ -194,7 +246,7 @@ DELETE /api/users/:id
 
 ### Patients
 
-```
+```http
 GET    /api/patients
 POST   /api/patients
 GET    /api/patients/:id
@@ -205,7 +257,7 @@ DELETE /api/patients/:id
 
 ### Treatments
 
-```
+```http
 GET    /api/treatments
 POST   /api/treatments
 GET    /api/treatments/:id
@@ -216,7 +268,9 @@ DELETE /api/treatments/:id
 
 ### Appointments
 
-```
+**Staff appointment management:**
+
+```http
 GET    /api/appointments
 POST   /api/appointments
 GET    /api/appointments/:id
@@ -224,23 +278,32 @@ PUT    /api/appointments/:id
 DELETE /api/appointments/:id
 ```
 
+**Patient appointment booking:**
+
+```http
+POST   /api/appointments/patient-booking
+GET    /api/appointments/my-appointments
+```
+
+Patient booking routes require patient authentication. Staff appointment management routes require staff authorization.
+
 ### Dental Chart
 
-```
+```http
 GET    /api/dental-chart/patient/:patientId
 PUT    /api/dental-chart/patient/:patientId/tooth/:toothNumber
 ```
 
 ### Prescriptions
 
-```
+```http
 POST   /api/prescriptions
 GET    /api/prescriptions/patient/:patientId
 ```
 
 ### Medical Documents
 
-```
+```http
 POST   /api/uploads/patient/:patientId
 GET    /api/uploads/patient/:patientId
 DELETE /api/uploads/:id
@@ -248,46 +311,61 @@ DELETE /api/uploads/:id
 
 ### Dashboard
 
-```
+```http
 GET    /api/dashboard/stats
 GET    /api/dashboard/today-appointments
 GET    /api/dashboard/revenue
-```
-
-### Health Check
-
-```
-GET /api/health
 ```
 
 ---
 
 ## 🧪 Testing
 
-The API was fully tested using **Postman**, including:
+The API was tested using **Postman**.
 
-- Authentication
-- User Management
-- Patient CRUD
-- Treatment CRUD
-- Appointment CRUD
-- Dental Chart
-- Prescriptions
-- Medical Document Uploads
-- Dashboard Endpoints
-- Authorization & Role Permissions
+Testing covered:
+
+- User authentication and login.
+- Patient self-registration.
+- Patient account and record linking.
+- User management.
+- Patient CRUD operations.
+- Treatment management.
+- Appointment management.
+- Patient online appointment booking.
+- Pending appointment approval by staff.
+- Dental chart operations.
+- Prescription management.
+- Medical document uploads.
+- Payment management.
+- Dashboard endpoints.
+- Authorization and role permissions.
+
+---
+
+## ☁️ Deployment
+
+The backend is deployed using **Render**.
+
+- Backend hosting: Render
+- Database: MongoDB Atlas
+- Frontend hosting: Vercel
+- Version control: GitHub
+
+Production backend:
+
+https://dental-clinic-backend-f7uu.onrender.com
 
 ---
 
 ## 🔮 Future Improvements
 
-- Email appointment reminders
-- SMS notifications
-- PDF prescription generation
-- Cloud storage integration
-- Audit logs
-- Patient portal
-- Online appointment booking
+- Email appointment reminders.
+- SMS notifications.
+- PDF prescription generation.
+- Cloud storage integration.
+- Audit logs.
+- Additional reporting and analytics.
 
 ---
 
